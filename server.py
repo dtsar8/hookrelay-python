@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """hookrelay (Python implementation): config, migrations, HTTP server.
-Delivery worker threads are wired in the next stage (worker.py)."""
+Delivery worker threads run in background (worker.py)."""
 import os
 import sys
 import time
@@ -13,6 +13,7 @@ from api import App
 from domain import DEFAULT_RETRY_DELAYS
 from metrics import Metrics
 from store import Store
+from worker import RateLimiter, start_workers
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -95,11 +96,12 @@ def main():
     store = Store(cfg.database_url)
     wait_and_migrate(store, cfg)
     print("database migrated", flush=True)
-    app = App(store, cfg, Metrics())
+    metrics = Metrics()
+    app = App(store, cfg, metrics)
+    start_workers(store, cfg, metrics, RateLimiter())
     host, _, port = cfg.bind_addr.rpartition(":")
     server = ThreadingHTTPServer((host or "0.0.0.0", int(port)), make_handler(app))
-    print(f"hookrelay-python listening on {cfg.bind_addr} (workers={cfg.workers}, "
-          "worker wiring next stage)", flush=True)
+    print(f"hookrelay-python listening on {cfg.bind_addr} (workers={cfg.workers})", flush=True)
     server.serve_forever()
 
 
