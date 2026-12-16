@@ -1,5 +1,8 @@
 # hookrelay — Python implementation
 
+[![CI](https://github.com/dtsar8/hookrelay-python/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-python/actions/workflows/ci.yml)
+
+
 Self-hosted webhook delivery service: Python + Postgres. Retries with
 exponential backoff, DLQ with replay, HMAC-SHA256 signatures, SSE status
 stream, Prometheus metrics. Same contract and schema as the
