@@ -22,6 +22,14 @@ docker compose up --build          # app on :8082, Postgres on 127.0.0.1:5436
 DATABASE_URL=postgres://rusthook:rusthook@localhost:5436/rusthook python3 server.py
 ```
 
+> **Docker quirks:**
+> - Listen port is set via **`BIND_ADDR=0.0.0.0:<port>`**, not `PORT=<port>`.
+> - SSRF bypass: `ALLOW_PRIVATE_ENDPOINTS=1`.
+> - To reach a receiver on the host from a container add `--add-host=host.docker.internal:host-gateway`
+>   and register the endpoint as `http://host.docker.internal:<port>`.
+> - Idempotency key is read from the **`Idempotency-Key` header** (and also accepted as body field `idempotency_key`).
+> - See [impl-quirks.md](https://github.com/dtsar8/hookrelay/blob/main/docs/impl-quirks.md) for the full cross-impl reference.
+
 ## Test
 
 ```bash
